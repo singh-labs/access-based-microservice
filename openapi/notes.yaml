@@ -1,0 +1,8 @@
+# Notes API — CRUD for Script Snippets
+# Full spec will be implemented in Phase 2
+openapi: '3.1.0'
+info:
+  title: Notes API
+  version: '1.0.0'
+  description: In-memory script snippets CRUD API
+paths: {}

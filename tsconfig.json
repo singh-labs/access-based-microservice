@@ -1,0 +1,40 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./apps/portal/frontend"
+    },
+    {
+      "path": "./apps/admin-api-ui/frontend"
+    },
+    {
+      "path": "./apps/notes/frontend"
+    },
+    {
+      "path": "./apps/reports/frontend"
+    },
+    {
+      "path": "./apps/portal/backend"
+    },
+    {
+      "path": "./apps/admin-api-ui/backend"
+    },
+    {
+      "path": "./apps/notes/backend"
+    },
+    {
+      "path": "./libs/permissions"
+    },
+    {
+      "path": "./libs/auth"
+    },
+    {
+      "path": "./libs/ui"
+    },
+    {
+      "path": "./libs/api-types"
+    }
+  ]
+}

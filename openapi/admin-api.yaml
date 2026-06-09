@@ -1,0 +1,8 @@
+# Admin API — Mock Admin Actions
+# Full spec will be implemented in Phase 2
+openapi: '3.1.0'
+info:
+  title: Admin API
+  version: '1.0.0'
+  description: Mock admin operations dashboard API
+paths: {}

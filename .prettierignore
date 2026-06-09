@@ -1,0 +1,5 @@
+libs/api-types/src/
+dist/
+.nx/
+node_modules/
+pnpm-lock.yaml

@@ -1,0 +1,8 @@
+# Portal API — Auth + Proxy Routes
+# Full spec will be implemented in Phase 2
+openapi: '3.1.0'
+info:
+  title: Portal API
+  version: '1.0.0'
+  description: Authentication gateway and reverse proxy for the GCP Access Portal
+paths: {}

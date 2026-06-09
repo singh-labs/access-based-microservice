@@ -1,0 +1,8 @@
+{
+  "name": "@access-based-microservice-tmp/reports-frontend",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "name": "reports-frontend"
+  }
+}
