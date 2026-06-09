@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
+    "openapi:generate": "openapi-typescript ./openapi/portal.yaml -o ./libs/api-types/src/portal.ts && openapi-typescript ./openapi/admin-api.yaml -o ./libs/api-types/src/admin-api.ts && openapi-typescript ./openapi/notes.yaml -o ./libs/api-types/src/notes.ts",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -56,6 +57,7 @@
     "jsdom": "~22.1.0",
     "lint-staged": "^17.0.7",
     "nx": "22.7.5",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.8.4",
     "prettier-plugin-tailwindcss": "^0.8.0",
     "tailwindcss": "^4.3.0",

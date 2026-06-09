@@ -1,8 +1,73 @@
-# Admin API — Mock Admin Actions
-# Full spec will be implemented in Phase 2
-openapi: '3.1.0'
+openapi: 3.1.0
 info:
   title: Admin API
-  version: '1.0.0'
+  version: 1.0.0
   description: Mock admin operations dashboard API
-paths: {}
+servers:
+  - url: /api/admin
+paths:
+  /status:
+    get:
+      summary: Get system status
+      responses:
+        '200':
+          description: System status information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden (Requires Admin Role)
+  /actions/reboot:
+    post:
+      summary: Mock server reboot
+      responses:
+        '200':
+          description: Reboot initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+  /actions/flush-cache:
+    post:
+      summary: Mock flush system cache
+      responses:
+        '200':
+          description: Cache flushed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResponse'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+
+components:
+  schemas:
+    SystemStatus:
+      type: object
+      required: [uptime, memory, activeConnections]
+      properties:
+        uptime:
+          type: number
+          description: Uptime in seconds
+        memory:
+          type: string
+          description: Formatted memory usage
+        activeConnections:
+          type: integer
+    ActionResponse:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string

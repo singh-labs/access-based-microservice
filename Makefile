@@ -17,12 +17,10 @@ dev:
 	docker compose up --build
 
 gen-types:
-	npx openapi-typescript openapi/portal.yaml    -o libs/api-types/src/portal.ts
-	npx openapi-typescript openapi/admin-api.yaml -o libs/api-types/src/admin-api.ts
-	npx openapi-typescript openapi/notes.yaml     -o libs/api-types/src/notes.ts
+	pnpm openapi:generate
 
 build:
-	docker compose build
+	pnpm nx run-many --target=build --all
 
 # ──────────────────────────────────────────────
 # Code Quality
