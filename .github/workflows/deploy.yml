@@ -1,0 +1,110 @@
+name: Deploy to Google Cloud Run
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+  PROJECT_ID: access-based-microservice
+  REGION: us-central1
+  ARTIFACT_REPO: portal-apps
+  WIF_PROVIDER: projects/976343067456/locations/global/workloadIdentityPools/github-actions-pool/providers/github-provider
+  SERVICE_ACCOUNT: github-actions-sa@access-based-microservice.iam.gserviceaccount.com
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    # Required for Workload Identity Federation
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Authenticate via Workload Identity Federation
+      - name: Google Auth
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          token_format: access_token
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: |
+          gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
+
+      # Set up pnpm and node for any local tasks if needed
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9.15.9
+          run_install: false
+
+      # ────────────────────────────────────────────────────────
+      # Backend Deployment
+      # ────────────────────────────────────────────────────────
+      - name: Build and Push Backend
+        env:
+          IMAGE: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/portal-backend:${{ github.sha }}
+        run: |
+          docker build \
+            --build-arg APP_NAME=portal-backend \
+            --build-arg APP_DIR=apps/portal/backend \
+            --build-arg BUILD_TARGET=prune \
+            --target backend \
+            -t $IMAGE \
+            -f infra/docker/Dockerfile .
+          docker push $IMAGE
+
+      - name: Deploy Backend to Cloud Run
+        id: deploy-backend
+        run: |
+          gcloud run deploy portal-backend \
+            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/portal-backend:${{ github.sha }} \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --allow-unauthenticated \
+            --port 3000 \
+            --format="value(status.url)" > backend_url.txt
+          echo "BACKEND_URL=$(cat backend_url.txt)" >> $GITHUB_ENV
+
+      # ────────────────────────────────────────────────────────
+      # Frontend Deployment
+      # ────────────────────────────────────────────────────────
+      - name: Build and Push Frontend
+        env:
+          IMAGE: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/portal-frontend:${{ github.sha }}
+        run: |
+          docker build \
+            --build-arg APP_NAME=portal-frontend \
+            --build-arg APP_DIR=apps/portal/frontend \
+            --build-arg BUILD_TARGET=build \
+            --target frontend \
+            -t $IMAGE \
+            -f infra/docker/Dockerfile .
+          docker push $IMAGE
+
+      - name: Deploy Frontend to Cloud Run
+        run: |
+          gcloud run deploy portal-frontend \
+            --image ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/portal-frontend:${{ github.sha }} \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --allow-unauthenticated \
+            --port 80 \
+            --set-env-vars API_UPSTREAM=${{ env.BACKEND_URL }}
