@@ -21,6 +21,7 @@
       "@gcp-portal/permissions": ["./libs/permissions/src/index.ts"],
       "@gcp-portal/auth": ["./libs/auth/src/index.ts"],
       "@gcp-portal/ui": ["./libs/ui/src/index.ts"],
+      "@gcp-portal/api-types": ["./libs/api-types/src/index.ts"],
       "@gcp-portal/api-types/*": ["./libs/api-types/src/*"]
     }
   }

@@ -1,0 +1,17 @@
+node_modules
+dist
+tmp
+out-tsc
+.nx
+.vscode
+.idea
+.git
+.github
+*.log
+.DS_Store
+Thumbs.db
+.claude
+.env.local
+.env*.local
+test-output
+coverage

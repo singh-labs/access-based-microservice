@@ -15,17 +15,9 @@
   },
   "plugins": [
     {
-      "plugin": "@nx/js/typescript",
+      "plugin": "@nx/eslint/plugin",
       "options": {
-        "typecheck": {
-          "targetName": "typecheck"
-        },
-        "build": {
-          "targetName": "build",
-          "configName": "tsconfig.lib.json",
-          "buildDepsName": "build-deps",
-          "watchDepsName": "watch-deps"
-        }
+        "targetName": "lint"
       }
     },
     {
@@ -75,6 +67,9 @@
     }
   },
   "generators": {
+    "sync": {
+      "applyChanges": false
+    },
     "@nx/react": {
       "application": {
         "babel": true,

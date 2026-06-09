@@ -1,0 +1,64 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: portal-ingress
+  annotations:
+    kubernetes.io/ingress.class: 'gce'
+spec:
+  rules:
+    - http:
+        paths:
+          # Backend APIs mapping
+          - path: /api/admin
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-api-backend
+                port:
+                  number: 3001
+          - path: /api/notes
+            pathType: Prefix
+            backend:
+              service:
+                name: notes-backend
+                port:
+                  number: 3002
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: portal-backend
+                port:
+                  number: 3000
+
+          # Frontend micro-apps mapping
+          - path: /services/admin
+            pathType: Prefix
+            backend:
+              service:
+                name: admin-api-ui-frontend
+                port:
+                  number: 80
+          - path: /services/notes
+            pathType: Prefix
+            backend:
+              service:
+                name: notes-frontend
+                port:
+                  number: 80
+          - path: /services/reports
+            pathType: Prefix
+            backend:
+              service:
+                name: reports-frontend
+                port:
+                  number: 80
+
+          # Portal App (Default fallback)
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: portal-frontend
+                port:
+                  number: 80

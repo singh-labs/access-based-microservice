@@ -1,0 +1,110 @@
+version: '3.8'
+
+x-build-frontend: &build-frontend
+  context: .
+  dockerfile: infra/docker/Dockerfile
+  target: frontend
+
+x-build-backend: &build-backend
+  context: .
+  dockerfile: infra/docker/Dockerfile
+  target: backend
+
+services:
+  # ──────────────────────────────────────────────
+  # Portals
+  # ──────────────────────────────────────────────
+  portal-frontend:
+    build:
+      <<: *build-frontend
+      args:
+        APP_NAME: portal-frontend
+        APP_DIR: apps/portal/frontend
+    ports:
+      - '8080:80'
+    environment:
+      - API_UPSTREAM=http://portal-backend:3000
+    depends_on:
+      - portal-backend
+
+  portal-backend:
+    build:
+      <<: *build-backend
+      args:
+        APP_NAME: portal-backend
+        APP_DIR: apps/portal/backend
+        BUILD_TARGET: prune
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env.local
+    environment:
+      - PORT=3000
+
+  # ──────────────────────────────────────────────
+  # Admin API UI
+  # ──────────────────────────────────────────────
+  admin-api-ui-frontend:
+    build:
+      <<: *build-frontend
+      args:
+        APP_NAME: admin-api-ui-frontend
+        APP_DIR: apps/admin-api-ui/frontend
+    ports:
+      - '8081:80'
+    depends_on:
+      - admin-api-backend
+
+  admin-api-backend:
+    build:
+      <<: *build-backend
+      args:
+        APP_NAME: admin-api-backend
+        APP_DIR: apps/admin-api-ui/backend
+        BUILD_TARGET: prune
+    ports:
+      - '3001:3001'
+    env_file:
+      - .env.local
+    environment:
+      - PORT=3001
+
+  # ──────────────────────────────────────────────
+  # Notes
+  # ──────────────────────────────────────────────
+  notes-frontend:
+    build:
+      <<: *build-frontend
+      args:
+        APP_NAME: notes-frontend
+        APP_DIR: apps/notes/frontend
+    ports:
+      - '8082:80'
+    depends_on:
+      - notes-backend
+
+  notes-backend:
+    build:
+      <<: *build-backend
+      args:
+        APP_NAME: notes-backend
+        APP_DIR: apps/notes/backend
+        BUILD_TARGET: prune
+    ports:
+      - '3002:3002'
+    env_file:
+      - .env.local
+    environment:
+      - PORT=3002
+
+  # ──────────────────────────────────────────────
+  # Reports
+  # ──────────────────────────────────────────────
+  reports-frontend:
+    build:
+      <<: *build-frontend
+      args:
+        APP_NAME: reports-frontend
+        APP_DIR: apps/reports/frontend
+    ports:
+      - '8083:80'

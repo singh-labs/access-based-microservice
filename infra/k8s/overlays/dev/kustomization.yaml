@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+namespace: portal-dev
+
+namePrefix: dev-
+
+# In a real environment, image tags would be updated dynamically by CI/CD
+# images:
+#   - name: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/portal-frontend
+#     newTag: dev-abc1234

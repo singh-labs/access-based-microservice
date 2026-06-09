@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-api-ui-frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: admin-api-ui-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: admin-api-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: admin-api-backend
+  ports:
+    - protocol: TCP
+      port: 3001
+      targetPort: 3001

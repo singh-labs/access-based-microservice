@@ -199,6 +199,9 @@ importers:
 
   apps/portal/backend:
     dependencies:
+      '@access-based-microservice-tmp/api-types':
+        specifier: workspace:*
+        version: link:../../../libs/api-types
       express:
         specifier: ^4.21.2
         version: 4.22.2

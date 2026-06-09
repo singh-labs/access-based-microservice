@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reports-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reports-frontend
+  template:
+    metadata:
+      labels:
+        app: reports-frontend
+    spec:
+      containers:
+        - name: reports-frontend
+          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/reports-frontend:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: '100m'
+              memory: '128Mi'
+            limits:
+              cpu: '250m'
+              memory: '256Mi'

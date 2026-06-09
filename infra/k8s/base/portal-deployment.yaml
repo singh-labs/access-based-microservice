@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portal-frontend
+  template:
+    metadata:
+      labels:
+        app: portal-frontend
+    spec:
+      containers:
+        - name: portal-frontend
+          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/portal-frontend:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: '100m'
+              memory: '128Mi'
+            limits:
+              cpu: '250m'
+              memory: '256Mi'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: portal-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: portal-backend
+  template:
+    metadata:
+      labels:
+        app: portal-backend
+    spec:
+      containers:
+        - name: portal-backend
+          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/portal-backend:latest
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: '3000'
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: portal-secrets
+                  key: JWT_SECRET
+            # Microservice internal DNS resolution within cluster
+            - name: ADMIN_API_BACKEND_URL
+              value: 'http://admin-api-backend.default.svc.cluster.local:3001'
+            - name: NOTES_BACKEND_URL
+              value: 'http://notes-backend.default.svc.cluster.local:3002'
+          resources:
+            requests:
+              cpu: '100m'
+              memory: '256Mi'
+            limits:
+              cpu: '500m'
+              memory: '512Mi'
