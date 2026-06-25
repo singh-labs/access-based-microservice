@@ -100,10 +100,36 @@
         "options": {
           "passWithNoTests": true
         }
+      },
+      "bundle": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "defaultConfiguration": "production",
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/admin-api-ui/backend/dist",
+          "format": [
+            "cjs"
+          ],
+          "bundle": true,
+          "thirdParty": true,
+          "outputFileName": "bundle.js",
+          "main": "apps/admin-api-ui/backend/src/main.ts",
+          "tsConfig": "apps/admin-api-ui/backend/tsconfig.app.json",
+          "esbuildOptions": {
+            "sourcemap": false,
+            "outExtension": {
+              ".js": ".js"
+            }
+          }
+        }
       }
     }
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
   }
 }

@@ -11,10 +11,11 @@ spec:
     metadata:
       labels:
         app: notes-frontend
+        tier: internal-frontend
     spec:
       containers:
         - name: notes-frontend
-          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/notes-frontend:latest
+          image: notes-frontend
           ports:
             - containerPort: 80
           resources:
@@ -41,12 +42,14 @@ spec:
     spec:
       containers:
         - name: notes-backend
-          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/notes-backend:latest
+          image: notes-backend
           ports:
             - containerPort: 3002
           env:
             - name: PORT
               value: '3002'
+            - name: NODE_ENV
+              value: production
           resources:
             requests:
               cpu: '100m'

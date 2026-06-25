@@ -1,17 +1,18 @@
 openapi: 3.1.0
 info:
   title: Notes API
-  version: 1.0.0
-  description: In-memory script snippets CRUD API
+  version: 1.1.0
+  description: In-memory code-snippet CRUD API
 servers:
   - url: /api/notes
 paths:
   /:
     get:
       summary: List all notes
+      operationId: listNotes
       responses:
         '200':
-          description: A list of notes
+          description: Sorted by createdAt descending
           content:
             application/json:
               schema:
@@ -19,9 +20,12 @@ paths:
                 items:
                   $ref: '#/components/schemas/Note'
         '401':
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
     post:
       summary: Create a new note
+      operationId: createNote
       requestBody:
         required: true
         content:
@@ -30,7 +34,7 @@ paths:
               $ref: '#/components/schemas/NoteCreate'
       responses:
         '201':
-          description: Created note
+          description: Created
           content:
             application/json:
               schema:
@@ -38,7 +42,9 @@ paths:
         '400':
           description: Invalid input
         '401':
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /{id}:
     parameters:
       - name: id
@@ -46,80 +52,90 @@ paths:
         required: true
         schema:
           type: string
-    get:
-      summary: Get a note by ID
-      responses:
-        '200':
-          description: The note
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Note'
-        '401':
-          description: Unauthorized
-        '404':
-          description: Note not found
-    put:
-      summary: Update a note
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NoteUpdate'
-      responses:
-        '200':
-          description: Updated note
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Note'
-        '400':
-          description: Invalid input
-        '401':
-          description: Unauthorized
-        '404':
-          description: Note not found
+          format: uuid
     delete:
       summary: Delete a note
+      operationId: deleteNote
       responses:
         '204':
-          description: Note deleted
+          description: Deleted
         '401':
-          description: Unauthorized
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Note not found
+          description: Not found
 
 components:
   schemas:
+    Language:
+      type: string
+      enum:
+        - plaintext
+        - bash
+        - javascript
+        - typescript
+        - python
+        - sql
+        - yaml
+        - json
+        - go
+        - rust
+      default: plaintext
+
     Note:
       type: object
-      required: [id, title, content, createdAt, updatedAt]
+      required: [id, title, content, language, createdAt, updatedAt]
       properties:
         id:
           type: string
+          format: uuid
         title:
           type: string
+          minLength: 1
+          maxLength: 200
         content:
           type: string
+          maxLength: 50000
+        language:
+          $ref: '#/components/schemas/Language'
         createdAt:
           type: string
           format: date-time
         updatedAt:
           type: string
           format: date-time
+
     NoteCreate:
       type: object
       required: [title, content]
       properties:
         title:
           type: string
+          minLength: 1
+          maxLength: 200
         content:
           type: string
-    NoteUpdate:
-      type: object
-      properties:
-        title:
-          type: string
-        content:
-          type: string
+          maxLength: 50000
+        language:
+          $ref: '#/components/schemas/Language'
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string

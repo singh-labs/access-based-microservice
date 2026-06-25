@@ -1,4 +1,7 @@
-version: '3.8'
+version: '3.9'
+
+# ─── Build templates ──────────────────────────────────────────────────────────
+# All images are built from the same Dockerfile with different target stages.
 
 x-build-frontend: &build-frontend
   context: .
@@ -10,10 +13,11 @@ x-build-backend: &build-backend
   dockerfile: infra/docker/Dockerfile
   target: backend
 
+# ─── Services ─────────────────────────────────────────────────────────────────
 services:
-  # ──────────────────────────────────────────────
-  # Portals
-  # ──────────────────────────────────────────────
+
+  # ── Portal (Public-facing entry point) ──────────────────────────────────────
+
   portal-frontend:
     build:
       <<: *build-frontend
@@ -21,11 +25,15 @@ services:
         APP_NAME: portal-frontend
         APP_DIR: apps/portal/frontend
     ports:
-      - '8080:80'
+      - '8080:80'         # Only public port exposed to end-users
     environment:
-      - API_UPSTREAM=http://portal-backend:3000
+      # nginx-entrypoint.sh substitutes this into the proxy_pass directive
+      API_UPSTREAM: http://portal-backend:3000
     depends_on:
-      - portal-backend
+      portal-backend:
+        condition: service_started
+    networks:
+      - portal-net
 
   portal-backend:
     build:
@@ -33,27 +41,40 @@ services:
       args:
         APP_NAME: portal-backend
         APP_DIR: apps/portal/backend
-        BUILD_TARGET: prune
+        BUILD_TARGET: bundle    # esbuild bundle:true — inlines all workspace libs
     ports:
-      - '3000:3000'
+      - '3000:3000'       # Exposed for local dev/debugging only
     env_file:
       - .env.local
     environment:
-      - PORT=3000
+      PORT: '3000'
+      NODE_ENV: production
+      # Internal service URLs — routable via Docker bridge network by service name
+      ADMIN_API_BACKEND_URL: http://admin-api-backend:3001
+      NOTES_BACKEND_URL: http://notes-backend:3002
+    depends_on:
+      admin-api-backend:
+        condition: service_started
+      notes-backend:
+        condition: service_started
+    networks:
+      - portal-net
 
-  # ──────────────────────────────────────────────
-  # Admin API UI
-  # ──────────────────────────────────────────────
+  # ── Admin API (Internal — no public ports) ────────────────────────────────
+
   admin-api-ui-frontend:
     build:
       <<: *build-frontend
       args:
         APP_NAME: admin-api-ui-frontend
         APP_DIR: apps/admin-api-ui/frontend
-    ports:
-      - '8081:80'
+        NGINX_TYPE: static    # Pure SPA — served via portal proxy at /apps/admin/
+    # No host port mapping — only accessible via portal nginx proxy
     depends_on:
-      - admin-api-backend
+      admin-api-backend:
+        condition: service_started
+    networks:
+      - portal-net
 
   admin-api-backend:
     build:
@@ -61,27 +82,31 @@ services:
       args:
         APP_NAME: admin-api-backend
         APP_DIR: apps/admin-api-ui/backend
-        BUILD_TARGET: prune
-    ports:
-      - '3001:3001'
+        BUILD_TARGET: bundle
+    # No host port mapping — only accessible via portal proxy
     env_file:
       - .env.local
     environment:
-      - PORT=3001
+      PORT: '3001'
+      NODE_ENV: production
+    networks:
+      - portal-net
 
-  # ──────────────────────────────────────────────
-  # Notes
-  # ──────────────────────────────────────────────
+  # ── Notes (Internal — no public ports) ────────────────────────────────────
+
   notes-frontend:
     build:
       <<: *build-frontend
       args:
         APP_NAME: notes-frontend
         APP_DIR: apps/notes/frontend
-    ports:
-      - '8082:80'
+        NGINX_TYPE: static    # Pure SPA — served via portal proxy at /apps/notes/
+    # No host port mapping — only accessible via portal nginx proxy
     depends_on:
-      - notes-backend
+      notes-backend:
+        condition: service_started
+    networks:
+      - portal-net
 
   notes-backend:
     build:
@@ -89,22 +114,35 @@ services:
       args:
         APP_NAME: notes-backend
         APP_DIR: apps/notes/backend
-        BUILD_TARGET: prune
-    ports:
-      - '3002:3002'
+        BUILD_TARGET: bundle
+    # No host port mapping — only accessible via portal proxy
     env_file:
       - .env.local
     environment:
-      - PORT=3002
+      PORT: '3002'
+      NODE_ENV: production
+    networks:
+      - portal-net
 
-  # ──────────────────────────────────────────────
-  # Reports
-  # ──────────────────────────────────────────────
+  # ── Reports (Internal frontend — no public ports) ─────────────────────────
+
   reports-frontend:
     build:
       <<: *build-frontend
       args:
         APP_NAME: reports-frontend
         APP_DIR: apps/reports/frontend
-    ports:
-      - '8083:80'
+        NGINX_TYPE: static    # Pure SPA — no /api/ proxy block needed
+    # No host port mapping — served via portal proxy at /reports
+    # Reports is a frontend-only static app; no backend needed
+    networks:
+      - portal-net
+
+# ─── Networks ─────────────────────────────────────────────────────────────────
+networks:
+  portal-net:
+    driver: bridge
+    # Internal Docker bridge network.
+    # portal-backend is the only service that proxies inbound requests to
+    # internal services (admin-api-backend, notes-backend, etc.).
+    # End-users only connect to portal-frontend on port 8080.

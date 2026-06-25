@@ -4,11 +4,161 @@ kind: Kustomization
 resources:
   - ../../base
 
-namespace: portal-prod
+# Pin all image tags to a specific version for production.
+images:
+  - name: portal-frontend
+    newName: asia-south1-docker.pkg.dev/project-0d878287-90ca-448c-8a2/gcp-portal/portal-frontend
+    newTag: v1.0.0
+  - name: portal-backend
+    newName: asia-south1-docker.pkg.dev/project-0d878287-90ca-448c-8a2/gcp-portal/portal-backend
+    newTag: v1.0.0
+  - name: notes-frontend
+    newName: asia-south1-docker.pkg.dev/project-0d878287-90ca-448c-8a2/gcp-portal/notes-frontend
+    newTag: v1.0.0
+  - name: notes-backend
+    newName: asia-south1-docker.pkg.dev/project-0d878287-90ca-448c-8a2/gcp-portal/notes-backend
+    newTag: v1.0.0
+  - name: admin-api-ui-frontend
+    newName: asia-south1-docker.pkg.dev/project-0d878287-90ca-448c-8a2/gcp-portal/admin-api-ui-frontend
+    newTag: v1.0.0
+  - name: admin-api-backend
+    newName: asia-south1-docker.pkg.dev/project-0d878287-90ca-448c-8a2/gcp-portal/admin-api-backend
+    newTag: v1.0.0
+  - name: reports-frontend
+    newName: asia-south1-docker.pkg.dev/project-0d878287-90ca-448c-8a2/gcp-portal/reports-frontend
+    newTag: v1.0.0
 
-namePrefix: prod-
-
-# In a real environment, image tags would be updated dynamically by CI/CD
-# images:
-#   - name: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/portal-frontend
-#     newTag: prod-xyz7890
+# Strategic merge patches:
+# 1. imagePullPolicy: Always — forces GKE to bypass node image cache and pull
+#    from Artifact Registry. Critical after rebuilding images with the same tag
+#    (e.g. re-pushing v1.0.0 as amd64 after an arm64 was cached on the node).
+# 2. Reduced resource requests for e2-small single-node cluster:
+#    nginx frontends: 10m CPU / 32Mi RAM
+#    Node.js backends: 50m CPU / 96Mi RAM
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: portal-frontend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: portal-frontend
+                imagePullPolicy: Always
+                resources:
+                  requests:
+                    cpu: "5m"
+                    memory: "32Mi"
+                  limits:
+                    cpu: "100m"
+                    memory: "64Mi"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: portal-backend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: portal-backend
+                imagePullPolicy: Always
+                resources:
+                  requests:
+                    cpu: "30m"
+                    memory: "96Mi"
+                  limits:
+                    cpu: "200m"
+                    memory: "256Mi"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: notes-frontend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: notes-frontend
+                imagePullPolicy: Always
+                resources:
+                  requests:
+                    cpu: "5m"
+                    memory: "32Mi"
+                  limits:
+                    cpu: "100m"
+                    memory: "64Mi"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: notes-backend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: notes-backend
+                imagePullPolicy: Always
+                resources:
+                  requests:
+                    cpu: "30m"
+                    memory: "96Mi"
+                  limits:
+                    cpu: "200m"
+                    memory: "256Mi"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: admin-api-ui-frontend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: admin-api-ui-frontend
+                imagePullPolicy: Always
+                resources:
+                  requests:
+                    cpu: "5m"
+                    memory: "32Mi"
+                  limits:
+                    cpu: "100m"
+                    memory: "64Mi"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: admin-api-backend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: admin-api-backend
+                imagePullPolicy: Always
+                resources:
+                  requests:
+                    cpu: "30m"
+                    memory: "96Mi"
+                  limits:
+                    cpu: "200m"
+                    memory: "256Mi"
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: reports-frontend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: reports-frontend
+                imagePullPolicy: Always
+                resources:
+                  requests:
+                    cpu: "5m"
+                    memory: "32Mi"
+                  limits:
+                    cpu: "100m"
+                    memory: "64Mi"

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "usr-admin",
+    "email": "admin@portal.com",
+    "passwordHash": "$2b$10$f3Am1y90E/OWUht8fAzyZuyBWx9bUelc.WDMmvWrWH9QRv.TtR7cG",
+    "groups": ["admin"]
+  },
+  {
+    "id": "usr-viewer",
+    "email": "viewer@portal.com",
+    "passwordHash": "$2b$10$FrScjJAKdCIbQ6EFpnPVB.JdYt1FPXcOJvS1T.079y4ICx/hLVwYu",
+    "groups": ["eng_team.notes.viewer", "eng_team.reports.viewer"]
+  },
+  {
+    "id": "usr-editor",
+    "email": "editor@portal.com",
+    "passwordHash": "$2b$10$.w5DUVKe1wlLjWNiQoP58umfVJpMbitPsUKOU2KFW4mnsY1lU0456",
+    "groups": [
+      "eng_team.adminAPI.clearCache.editor",
+      "eng_team.adminAPI.uploadLogs.editor",
+      "eng_team.adminAPI.runDiagnostic.editor",
+      "eng_team.notes.editor",
+      "eng_team.reports.editor"
+    ]
+  },
+  {
+    "id": "usr-owner",
+    "email": "owner@portal.com",
+    "passwordHash": "$2b$10$OOG4c98zGd0Xd9Zfl8XuPehh7atOAjlJKDkcs9bIVVbe6dhPTT2LG",
+    "groups": [
+      "eng_team.adminAPI.owner",
+      "eng_team.notes.owner",
+      "eng_team.reports.owner"
+    ]
+  }
+]

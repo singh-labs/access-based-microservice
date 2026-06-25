@@ -100,10 +100,41 @@
         "options": {
           "passWithNoTests": true
         }
+      },
+      "bundle": {
+        "executor": "@nx/esbuild:esbuild",
+        "outputs": [
+          "{options.outputPath}"
+        ],
+        "defaultConfiguration": "production",
+        "options": {
+          "platform": "node",
+          "outputPath": "apps/portal/backend/dist",
+          "format": [
+            "cjs"
+          ],
+          "bundle": true,
+          "thirdParty": true,
+          "outputFileName": "bundle.js",
+          "main": "apps/portal/backend/src/main.ts",
+          "tsConfig": "apps/portal/backend/tsconfig.app.json",
+          "esbuildOptions": {
+            "sourcemap": false,
+            "outExtension": {
+              ".js": ".js"
+            }
+          },
+          "external": [
+            "bcrypt"
+          ]
+        }
       }
     }
   },
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "bcrypt": "^5.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "http-proxy-middleware": "^3.0.3"
   }
 }

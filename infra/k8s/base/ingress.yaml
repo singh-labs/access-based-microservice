@@ -3,58 +3,25 @@ kind: Ingress
 metadata:
   name: portal-ingress
   annotations:
-    kubernetes.io/ingress.class: 'gce'
+    # Use nginx ingress class (installed via Helm in Phase 3)
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    # No rewrite — portal-frontend nginx handles all internal routing
+    # via its own proxy_pass blocks (/apps/notes/, /apps/admin/, etc.)
 spec:
+  ingressClassName: nginx
   rules:
     - http:
         paths:
-          # Backend APIs mapping
-          - path: /api/admin
-            pathType: Prefix
-            backend:
-              service:
-                name: admin-api-backend
-                port:
-                  number: 3001
-          - path: /api/notes
-            pathType: Prefix
-            backend:
-              service:
-                name: notes-backend
-                port:
-                  number: 3002
-          - path: /api
-            pathType: Prefix
-            backend:
-              service:
-                name: portal-backend
-                port:
-                  number: 3000
-
-          # Frontend micro-apps mapping
-          - path: /services/admin
-            pathType: Prefix
-            backend:
-              service:
-                name: admin-api-ui-frontend
-                port:
-                  number: 80
-          - path: /services/notes
-            pathType: Prefix
-            backend:
-              service:
-                name: notes-frontend
-                port:
-                  number: 80
-          - path: /services/reports
-            pathType: Prefix
-            backend:
-              service:
-                name: reports-frontend
-                port:
-                  number: 80
-
-          # Portal App (Default fallback)
+          # ── Single entry point ──
+          # ALL traffic goes to portal-frontend nginx.
+          # portal-frontend nginx internally routes:
+          #   /api/*           → portal-backend (ClusterIP)
+          #   /apps/notes/*    → notes-frontend (ClusterIP)
+          #   /apps/admin/*    → admin-api-ui-frontend (ClusterIP)
+          #   /apps/reports/*  → reports-frontend (ClusterIP)
+          #   /                → portal React SPA
+          #
+          # This keeps ALL internal services unexposed to the public internet.
           - path: /
             pathType: Prefix
             backend:

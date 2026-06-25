@@ -1,3 +1,10 @@
+# Portal Frontend — nginx SPA + internal proxy
+# Routes:
+#   /api/*         → portal-backend:3000  (via ${API_UPSTREAM} envsubst)
+#   /apps/notes/*  → notes-frontend:80    (hardcoded ClusterIP DNS)
+#   /apps/admin/*  → admin-api-ui-frontend:80
+#   /apps/reports/ → reports-frontend:80
+#   /              → React SPA (try_files fallback)
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -14,9 +21,14 @@ spec:
     spec:
       containers:
         - name: portal-frontend
-          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/portal-frontend:latest
+          image: portal-frontend:latest
           ports:
             - containerPort: 80
+          env:
+            # nginx-entrypoint.sh substitutes ${API_UPSTREAM} in default.conf.template
+            # K8s short service name resolves via kube-dns within the same namespace
+            - name: API_UPSTREAM
+              value: 'http://portal-backend:3000'
           resources:
             requests:
               cpu: '100m'
@@ -25,6 +37,7 @@ spec:
               cpu: '250m'
               memory: '256Mi'
 ---
+# Portal Backend — Express API + auth middleware + proxy to internal services
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -41,22 +54,24 @@ spec:
     spec:
       containers:
         - name: portal-backend
-          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/portal-backend:latest
+          image: portal-backend:latest
           ports:
             - containerPort: 3000
           env:
             - name: PORT
               value: '3000'
+            - name: NODE_ENV
+              value: 'production'
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
                   name: portal-secrets
                   key: JWT_SECRET
-            # Microservice internal DNS resolution within cluster
+            # K8s internal DNS — short names resolve within default namespace
             - name: ADMIN_API_BACKEND_URL
-              value: 'http://admin-api-backend.default.svc.cluster.local:3001'
+              value: 'http://admin-api-backend:3001'
             - name: NOTES_BACKEND_URL
-              value: 'http://notes-backend.default.svc.cluster.local:3002'
+              value: 'http://notes-backend:3002'
           resources:
             requests:
               cpu: '100m'

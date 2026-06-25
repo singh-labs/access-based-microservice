@@ -68,7 +68,7 @@
   },
   "generators": {
     "sync": {
-      "applyChanges": false
+      "applyChanges": true
     },
     "@nx/react": {
       "application": {

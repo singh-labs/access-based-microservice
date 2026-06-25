@@ -1,1 +1,2 @@
-export * from './lib/permissions.js';
+export * from './lib/types.js';
+export * from './lib/resolve.js';

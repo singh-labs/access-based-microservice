@@ -11,10 +11,11 @@ spec:
     metadata:
       labels:
         app: reports-frontend
+        tier: internal-frontend
     spec:
       containers:
         - name: reports-frontend
-          image: us-central1-docker.pkg.dev/access-based-microservice/gcp-portal/reports-frontend:latest
+          image: reports-frontend
           ports:
             - containerPort: 80
           resources:

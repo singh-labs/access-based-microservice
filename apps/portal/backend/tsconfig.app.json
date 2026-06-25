@@ -3,16 +3,32 @@
   "compilerOptions": {
     "outDir": "dist",
     "types": ["node"],
-    "rootDir": "src",
     "tsBuildInfoFile": "dist/tsconfig.app.tsbuildinfo"
   },
-  "include": ["src/**/*.ts", "../../../libs/api-types/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "../../../libs/permissions/src/**/*.ts",
+    "../../../libs/auth/src/**/*.ts",
+    "../../../libs/api-types/src/**/*.ts"
+  ],
   "exclude": [
     "out-tsc",
     "dist",
     "jest.config.ts",
     "jest.config.cts",
-    "src/**/*.spec.ts",
-    "src/**/*.test.ts"
+    "**/*.spec.ts",
+    "**/*.test.ts",
+    "../../../libs/permissions/src/**/*.spec.ts",
+    "../../../libs/permissions/src/**/*.test.ts",
+    "../../../libs/auth/src/**/*.spec.ts",
+    "../../../libs/auth/src/**/*.test.ts"
+  ],
+  "references": [
+    {
+      "path": "../../../libs/permissions/tsconfig.lib.json"
+    },
+    {
+      "path": "../../../libs/auth/tsconfig.lib.json"
+    }
   ]
 }

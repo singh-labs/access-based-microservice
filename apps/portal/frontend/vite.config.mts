@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { resolve } from 'path';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -21,6 +22,11 @@ export default defineConfig(() => ({
     host: 'localhost',
   },
   plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '@gcp-portal/ui/styles': resolve(__dirname, '../../../libs/ui/src/styles.css'),
+    },
+  },
   // Uncomment this if you are using workers.
   // worker: {
   //  plugins: [],

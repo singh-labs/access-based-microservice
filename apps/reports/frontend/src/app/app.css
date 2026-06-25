@@ -1,1 +1,32 @@
-/* Your styles goes here. */
+@import '@gcp-portal/ui/styles';
+
+.report-iframe-container {
+  width: 100%;
+  flex: 1;
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--glass-border);
+}
+
+.report-iframe-container iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.iframe-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--color-surface);
+  color: var(--color-text-2);
+  font-size: 0.875rem;
+}

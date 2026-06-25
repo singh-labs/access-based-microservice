@@ -1,0 +1,57 @@
+---
+# NetworkPolicy: Default deny all ingress for internal apps.
+# Only the portal-backend pod is allowed to initiate connections to notes-backend.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: notes-backend-isolation
+spec:
+  podSelector:
+    matchLabels:
+      app: notes-backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: portal-backend
+      ports:
+        - protocol: TCP
+          port: 3002
+---
+# NetworkPolicy: Only portal-backend can reach admin-api-backend.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: admin-api-backend-isolation
+spec:
+  podSelector:
+    matchLabels:
+      app: admin-api-backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: portal-backend
+      ports:
+        - protocol: TCP
+          port: 3001
+---
+# NetworkPolicy: Internal frontends (admin, notes, reports) are
+# unreachable directly — they are served only via portal nginx.
+# This policy denies all ingress to internal frontend pods from anything
+# except the ingress-nginx namespace.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: internal-frontends-isolation
+spec:
+  podSelector:
+    matchLabels:
+      tier: internal-frontend
+  policyTypes:
+    - Ingress
+  ingress: []    # Empty ingress = deny all
